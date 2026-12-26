@@ -1,0 +1,22 @@
+﻿Estimate summary
+Upfront cost,Monthly cost,Total 12 months cost,Currency
+0,103.8,1245.60,USD
+,,* Includes upfront cost
+
+
+Detailed Estimate
+Group hierarchy,Region,Description,Service,Upfront,Monthly,First 12 months total,Currency,Status,Configuration summary
+My Estimate,Asia Pacific (Mumbai),,Amazon EC2 ,0,24.201999999999998,290.42,USD,,"Tenancy (Shared Instances), Operating system (Linux), Workload (Consistent, Number of instances: 2), Advance EC2 instance (t3.micro), Pricing strategy (On-Demand Utilization: 100 %Utilized/Month), Enable monitoring (enabled), EBS Storage amount (20 GB), DT Inbound: Not selected (0 TB per month), DT Outbound: Not selected (0 TB per month), DT Intra-Region: (0 TB per month)"
+My Estimate,Asia Pacific (Mumbai),,Application Load Balancer,0,23.29,279.48,USD,,Number of Application Load Balancers (1)
+My Estimate,Asia Pacific (Mumbai),,Public IPv4 Address,0,10.95,131.40,USD,,Number of In-use public IPv4 addresses (3)
+My Estimate,Asia Pacific (Mumbai),,Network Address Translation (NAT) Gateway,0,40.94,491.28,USD,,"Number of Regional NAT Gateways (1), Number of Availability Zones Regional NAT Gateways is active in (01), Number of NAT Gateways (0)"
+My Estimate,Asia Pacific (Mumbai),,Standard topics,0,0,0.00,USD,,EMAIL/EMAIL-JSON Notifications (1000 per month)
+My Estimate,Asia Pacific (Mumbai),,Amazon CloudWatch,0,3.3,39.60,USD,,"Number of mobile OTEL events and spans or spans per visit (70), Mobile sampling rate (1), Number of Metrics (includes detailed and custom metrics) (10), Number of Standard Resolution Alarm Metrics (3), Number of composite alarms ()"
+My Estimate,Asia Pacific (Mumbai),,S3 Standard,0,0.03,0.36,USD,,S3 Standard storage (1 GB per month)
+My Estimate,Asia Pacific (Mumbai),,Data Transfer,0,0,0.00,USD,,
+My Estimate,Asia Pacific (Mumbai),,AWS Data Transfer,0,1.093,13.12,USD,,"DT Inbound: Not selected (10 GB per month), DT Outbound: Internet (10 GB per month), DT Intra-Region: (0 TB per month), Data transfer cost (1.093)"
+
+
+
+Acknowledgement
+"* AWS Pricing Calculator provides only an estimate of your AWS fees and doesn't include any taxes that might apply. Your actual fees depend on a variety of factors, including your actual usage of AWS services."
