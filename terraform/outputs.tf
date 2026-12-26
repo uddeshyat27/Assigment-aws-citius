@@ -45,3 +45,7 @@ output "launch_template_id" {
   description = "EC2 launch template ID"
   value       = module.compute.launch_template_id
 }
+output "sns_topic_arn" {
+  description = "SNS monitoring notification topic"
+  value       = module.monitoring.sns_topic_arn
+}

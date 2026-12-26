@@ -66,3 +66,13 @@ module "compute" {
     module.alb
   ]
 }
+# CloudWatch monitoring
+module "monitoring" {
+  source = "./modules/monitoring"
+
+  name_prefix             = local.name_prefix
+  asg_name                = module.compute.asg_name
+  alb_arn_suffix          = module.alb.alb_arn_suffix
+  target_group_arn_suffix = module.alb.target_group_arn_suffix
+  notification_email      = var.notification_email
+}
