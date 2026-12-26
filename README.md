@@ -116,3 +116,49 @@ The ASG replaces unhealthy instances automatically. It increases capacity when s
 ## 7. Production Improvements
 
 For production, use a NAT Gateway per AZ, a trusted HTTPS certificate, more restrictive deployment IAM permissions and a separate deployment approval step. Additional details are available in `docs/production-readiness.md`.
+
+## Testing and Validation Results
+
+The infrastructure was deployed and tested successfully in the AWS Mumbai region.
+
+| Validation | Result |
+|---|---|
+| Terraform provisioning | Passed |
+| GitHub Actions CI/CD | Passed |
+| Infrastructure destroy and recreate | Passed |
+| HTTPS application connectivity | Passed |
+| HTTP-to-HTTPS redirection | Passed |
+| Application load balancing | Passed |
+| ASG self-healing | Passed |
+| Automatic scale-out (2 to 4 instances) | Passed |
+| Automatic scale-in (4 to 2 instances) | Passed |
+| CloudWatch log ingestion | Passed |
+| CloudWatch alarm and SNS integration | Passed |
+
+### Auto Scaling Test Results
+
+The application infrastructure was tested using controlled CPU load generated through AWS Systems Manager.
+
+The Auto Scaling Group automatically increased capacity from two to four instances and subsequently returned to two instances after the workload decreased.
+
+### Project Deliverables
+
+- [Architecture Diagram](docs/architecture/Citius-Assingment.drawio.pdf)
+- [AWS Monthly Cost Estimate](docs/cost-estimate/My%20Estimate%20%281%29.csv)
+- [Production Readiness Report](docs/production-readiness/production-readiness.md)
+- [Infrastructure Testing Report](docs/testing-report.md)
+- [Testing Screenshots](docs/screenshots/)
+- [GitHub Actions Workflow](.github/workflows/terraform.yml)
+
+### Estimated Infrastructure Cost
+
+| Billing Period | Estimated Cost |
+|---|---|
+| Monthly | $103.80 |
+| Annually | $1,245.60 |
+
+Actual AWS charges depend on resource usage, scaling activity, data transfer and applicable pricing.
+
+### Production Considerations
+
+The environment uses a self-signed HTTPS certificate and a single NAT Gateway to reduce demonstration costs. These design decisions and recommended production improvements are documented in the production readiness report.

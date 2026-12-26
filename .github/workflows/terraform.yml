@@ -1,4 +1,7 @@
+
 name: Terraform AWS Infrastructure
+
+run-name: "Terraform ${{ inputs.action || 'plan' }} | ${{ github.actor }} | ${{ github.ref_name }}"
 
 on:
   push:
@@ -50,22 +53,50 @@ jobs:
       TF_VAR_notification_email: ${{ secrets.NOTIFICATION_EMAIL }}
 
     steps:
+
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Display workflow operation
+        env:
+          OPERATION: ${{ inputs.action || 'plan' }}
+        run: |
+          echo "Operation: $OPERATION"
+          echo "Trigger: $GITHUB_EVENT_NAME"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Commit: $GITHUB_SHA"
+          echo "Run attempt: $GITHUB_RUN_ATTEMPT"
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Verify AWS identity
-        run: aws sts get-caller-identity
+        run: |
+          aws sts get-caller-identity
+
+          ACCOUNT_ID=$(aws sts get-caller-identity \
+            --query Account --output text)
+
+          if [ "$ACCOUNT_ID" != "654654368507" ]; then
+            echo "ERROR: Incorrect AWS account"
+            exit 1
+          fi
+
+          if [ "$AWS_REGION" != "ap-south-1" ]; then
+            echo "ERROR: Incorrect AWS region"
+            exit 1
+          fi
+
+          echo "AWS account and region verified"
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@v4.0.1
         with:
           terraform_version: "1.17.3"
+          terraform_wrapper: false
 
       - name: Terraform format check
         run: terraform fmt -check -recursive
@@ -88,6 +119,55 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.action == 'apply'
         run: terraform apply -input=false -lock-timeout=5m tfplan
 
+      - name: Verify infrastructure deployment
+        if: github.event_name == 'workflow_dispatch' && inputs.action == 'apply'
+        run: |
+          echo "Checking Terraform resources"
+          terraform state list
+
+          echo "Waiting for ALB availability"
+          aws elbv2 wait load-balancer-available \
+            --names citius-prod-alb
+
+          echo "Retrieving target group ARN"
+          TARGET_GROUP_ARN=$(aws elbv2 describe-target-groups \
+            --names citius-prod-tg \
+            --query 'TargetGroups[0].TargetGroupArn' \
+            --output text)
+
+          echo "Waiting for healthy application targets"
+          aws elbv2 wait target-in-service \
+            --target-group-arn "$TARGET_GROUP_ARN"
+
+          HEALTHY_COUNT=$(aws elbv2 describe-target-health \
+            --target-group-arn "$TARGET_GROUP_ARN" \
+            --query "length(TargetHealthDescriptions[?TargetHealth.State=='healthy'])" \
+            --output text)
+
+          if [ "$HEALTHY_COUNT" -lt 2 ]; then
+            echo "ERROR: Fewer than two healthy targets"
+            exit 1
+          fi
+
+          echo "Healthy targets: $HEALTHY_COUNT"
+
+          APP_URL=$(terraform output -raw application_url)
+
+          echo "Testing HTTPS application endpoint"
+
+          curl --fail --silent --show-error \
+            --insecure --retry 5 --retry-delay 10 \
+            --connect-timeout 10 --max-time 30 \
+            "$APP_URL" > /dev/null
+
+          echo "Application verification successful"
+
+          echo "## Deployment Successful" >> "$GITHUB_STEP_SUMMARY"
+          echo "- AWS Region: $AWS_REGION" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Healthy targets: $HEALTHY_COUNT" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Application URL: $APP_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "- HTTPS smoke test: Passed (certificate verification bypassed for demo)" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Validate destroy confirmation
         if: github.event_name == 'workflow_dispatch' && inputs.action == 'destroy'
         env:
@@ -105,3 +185,15 @@ jobs:
       - name: Terraform destroy
         if: github.event_name == 'workflow_dispatch' && inputs.action == 'destroy'
         run: terraform apply -input=false -lock-timeout=5m destroy.tfplan
+
+      - name: Workflow execution summary
+        if: always()
+        env:
+          OPERATION: ${{ inputs.action || 'plan' }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          echo "## Workflow Execution Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Operation: $OPERATION" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Branch: $GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Status: $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
