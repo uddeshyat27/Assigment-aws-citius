@@ -26,3 +26,22 @@ output "private_subnet_ids" {
   description = "Private subnet IDs"
   value       = module.networking.private_subnet_ids
 }
+output "alb_dns_name" {
+  description = "Application Load Balancer DNS name"
+  value       = module.alb.alb_dns_name
+}
+
+output "application_url" {
+  description = "HTTPS application URL"
+  value       = "https://${module.alb.alb_dns_name}"
+}
+
+output "asg_name" {
+  description = "Application Auto Scaling Group"
+  value       = module.compute.asg_name
+}
+
+output "launch_template_id" {
+  description = "EC2 launch template ID"
+  value       = module.compute.launch_template_id
+}
